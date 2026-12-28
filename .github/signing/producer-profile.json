@@ -1,0 +1,53 @@
+{
+  "repository": "incursa/openai-sites-dotnet",
+  "workflow": ".github/workflows/nuget-release.yml",
+  "job": "construct-nuget",
+  "authors": "Incursa",
+  "packages": [
+    {
+      "id": "Incursa.OpenAI.Sites",
+      "project": "src/Incursa.OpenAI.Sites/Incursa.OpenAI.Sites.csproj",
+      "members": [
+        {
+          "path": "lib/net8.0/Incursa.OpenAI.Sites.dll",
+          "framework": "net8.0",
+          "assembly": "Incursa.OpenAI.Sites",
+          "role": "library"
+        },
+        {
+          "path": "lib/net10.0/Incursa.OpenAI.Sites.dll",
+          "framework": "net10.0",
+          "assembly": "Incursa.OpenAI.Sites",
+          "role": "library"
+        }
+      ],
+      "assets": [
+        "LICENSE",
+        "NOTICE.md"
+      ]
+    },
+    {
+      "id": "Incursa.OpenAI.Sites.AspNetCore",
+      "project": "src/Incursa.OpenAI.Sites.AspNetCore/Incursa.OpenAI.Sites.AspNetCore.csproj",
+      "members": [
+        {
+          "path": "lib/net8.0/Incursa.OpenAI.Sites.AspNetCore.dll",
+          "framework": "net8.0",
+          "assembly": "Incursa.OpenAI.Sites.AspNetCore",
+          "role": "library"
+        },
+        {
+          "path": "lib/net10.0/Incursa.OpenAI.Sites.AspNetCore.dll",
+          "framework": "net10.0",
+          "assembly": "Incursa.OpenAI.Sites.AspNetCore",
+          "role": "library"
+        }
+      ],
+      "assets": [
+        "LICENSE",
+        "NOTICE.md"
+      ]
+    }
+  ],
+  "repository_id": 1515659462
+}

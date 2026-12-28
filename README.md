@@ -9,6 +9,20 @@ deployment metadata packager. Both libraries target .NET 8 and .NET 10.
 | `Incursa.OpenAI.Sites` | User and header parsing, safe redirect paths, D1 and R2 configuration, deployment packaging |
 | `Incursa.OpenAI.Sites.AspNetCore` | Request extensions, authentication scheme, development middleware and a reference to the core library |
 
+## Install
+
+For an ASP.NET Core app, install the integration package. It includes the core library as a dependency.
+
+```sh
+dotnet add package Incursa.OpenAI.Sites.AspNetCore
+```
+
+For identity helpers and deployment tooling alone, install the core package.
+
+```sh
+dotnet add package Incursa.OpenAI.Sites
+```
+
 ## Try local sign-in
 
 From the repository root, create a temporary web app and reference the local project.
@@ -56,9 +70,9 @@ app.Run();
 ASPNETCORE_ENVIRONMENT=Development dotnet run --project "$demo" --no-launch-profile --urls http://localhost:5080
 ```
 
-Visit [the profile](http://localhost:5080/profile). The challenge redirects to
+Visit `http://localhost:5080/profile`. The challenge redirects to
 local sign-in and back to the profile as Seedy (`local_seedy`, `seedy@sites.test`).
-Visit [sign-out](http://localhost:5080/signout-with-chatgpt) to clear the cookie.
+Visit `http://localhost:5080/signout-with-chatgpt` to clear the cookie.
 For a different local identity, pass a delegate to `UseChatGPTSitesLocalAuth`
 and set `UserId`, `Email` and the unescaped `FullName`.
 
@@ -119,6 +133,7 @@ dotnet test Incursa.OpenAI.Sites.slnx -c Release
 dotnet pack Incursa.OpenAI.Sites.slnx -c Release -o artifacts/packages
 ```
 
-See the [upstream baseline](docs/upstream-baseline.md) for the pinned sources,
+See the [upstream baseline](https://github.com/incursa/openai-sites-dotnet/blob/main/docs/upstream-baseline.md) for the pinned sources,
 protocol decisions and deferred tooling. Incursa licenses this translation
-under [Apache 2.0](LICENSE). [NOTICE.md](NOTICE.md) includes the upstream MIT license.
+under [Apache 2.0](https://github.com/incursa/openai-sites-dotnet/blob/main/LICENSE).
+[NOTICE.md](https://github.com/incursa/openai-sites-dotnet/blob/main/NOTICE.md) includes the upstream MIT license.

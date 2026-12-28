@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <PackageId>Incursa.OpenAI.Sites</PackageId>
+    <PackageTags>openai;chatgpt;sites;identity;hosting;deployment</PackageTags>
     <Description>ChatGPT Sites identity, authentication paths, hosting bindings and deployment metadata.</Description>
   </PropertyGroup>
 </Project>
