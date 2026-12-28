@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      package_version:
+        required: true
+        type: string
+    outputs:
+      artifact_suffix:
+        value: ${{ jobs.build-test-pack.outputs.artifact_suffix }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  ARTIFACT_SUFFIX: ${{ github.run_attempt > 1 && format('-attempt-{0}', github.run_attempt) || '' }}
+
+jobs:
+  build-test-pack:
+    runs-on: ubuntu-latest
+    env:
+      REQUESTED_PACKAGE_VERSION: ${{ inputs.package_version }}
+    outputs:
+      artifact_suffix: ${{ steps.pack.outputs.artifact_suffix }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check for NuGet credentials
+        env:
+          DIFF_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 eng/check-nuget-credentials.py --base "${DIFF_BASE:-HEAD^}"
+      - name: Test release verification
+        run: python3 -B -m unittest discover -s eng -p 'test_*.py'
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          global-json-file: global.json
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - run: dotnet restore Incursa.OpenAI.Sites.slnx --configfile NuGet.config --verbosity minimal
+      - name: Build
+        id: build
+        run: |
+          mkdir -p artifacts/build-test
+          version_args=()
+          if [[ -n "$REQUESTED_PACKAGE_VERSION" ]]; then
+            version_args=(-p:Version="$REQUESTED_PACKAGE_VERSION")
+          fi
+          dotnet --version | tee artifacts/build-test/sdk-version.txt
+          dotnet build Incursa.OpenAI.Sites.slnx -c Release --no-restore --verbosity minimal "${version_args[@]}" 2>&1 | tee artifacts/build-test/build.log
+      - name: Test
+        run: >-
+          dotnet test Incursa.OpenAI.Sites.slnx -c Release --no-build --verbosity minimal
+          --logger trx --results-directory artifacts/build-test/test-results
+      - name: Pack
+        id: pack
+        run: |
+          version_args=()
+          if [[ -n "$REQUESTED_PACKAGE_VERSION" ]]; then
+            version_args=(-p:Version="$REQUESTED_PACKAGE_VERSION")
+          fi
+          dotnet pack Incursa.OpenAI.Sites.slnx -c Release --no-build -o nupkgs --verbosity minimal "${version_args[@]}"
+          echo "artifact_suffix=$ARTIFACT_SUFFIX" >> "$GITHUB_OUTPUT"
+      - name: Verify packed packages in clean consumers
+        run: >-
+          python3 eng/check-package-consumer.py --packages nupkgs
+          --evidence artifacts/pack-evidence --expected-commit "$GITHUB_SHA"
+          --check-build-outputs --expected-version "$REQUESTED_PACKAGE_VERSION"
+      - name: Verify release package evidence
+        if: env.REQUESTED_PACKAGE_VERSION != ''
+        run: >-
+          python3 eng/verify-nuget-release.py local "$REQUESTED_PACKAGE_VERSION" "$GITHUB_SHA"
+          --pack-evidence artifacts/pack-evidence
+      - name: Exercise batch handoff offline with the qualified packages
+        if: env.REQUESTED_PACKAGE_VERSION != ''
+        run: python3 -B eng/test_batch_handoff.py nupkgs "$REQUESTED_PACKAGE_VERSION" "$GITHUB_SHA"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nuget-packages${{ env.ARTIFACT_SUFFIX }}
+          path: nupkgs/*.nupkg
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() && (steps.build.outcome == 'success' || steps.build.outcome == 'failure') }}
+        with:
+          name: build-test${{ env.ARTIFACT_SUFFIX }}
+          path: artifacts/build-test/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() && steps.pack.outcome == 'success' }}
+        with:
+          name: pack-evidence${{ env.ARTIFACT_SUFFIX }}
+          path: artifacts/pack-evidence/
+          if-no-files-found: error
+          retention-days: 14

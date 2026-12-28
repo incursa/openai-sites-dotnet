@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <PackageId>Incursa.OpenAI.Sites.AspNetCore</PackageId>
+    <PackageTags>openai;chatgpt;sites;aspnetcore;authentication;middleware</PackageTags>
     <Description>ASP.NET Core authentication and local sign-in for ChatGPT Sites.</Description>
   </PropertyGroup>
   <ItemGroup>
