@@ -1,0 +1,14 @@
+[Bb]in/
+[Oo]bj/
+artifacts/
+dist/
+TestResults/
+*.trx
+*.nupkg
+*.snupkg
+*.user
+*.suo
+.vs/
+.idea/
+.DS_Store
+.env*

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>ASP.NET Core authentication and local sign-in for ChatGPT Sites.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Incursa.OpenAI.Sites/Incursa.OpenAI.Sites.csproj" />
+  </ItemGroup>
+</Project>

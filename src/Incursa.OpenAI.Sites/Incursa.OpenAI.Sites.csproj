@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>ChatGPT Sites identity, authentication paths, hosting bindings and deployment metadata.</Description>
+  </PropertyGroup>
+</Project>
